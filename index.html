@@ -1,0 +1,1964 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>新时代中学作业检查生成表</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <script src="https://cdn.sheetjs.com/xlsx-0.20.0/package/dist/xlsx.full.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', 'Microsoft YaHei', sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(rgba(0, 0, 0, 0.7), rgba(0, 0, 0, 0.7)), 
+                        url('https://images.unsplash.com/photo-1523050854058-8df90110c9f1?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1920&q=80');
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+            color: #333;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1600px;
+            margin: 0 auto;
+            background-color: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+            position: relative;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #1a6dcc 0%, #0d4a9e 100%);
+            color: white;
+            padding: 25px 40px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .header:before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" viewBox="0 0 100 100"><rect fill="white" opacity="0.05" width="100" height="100"/><path fill="none" stroke="white" stroke-width="0.5" opacity="0.1" d="M0,0 L100,100 M100,0 L0,100"/></svg>');
+        }
+        
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            text-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+            position: relative;
+            z-index: 1;
+        }
+        
+        .header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+            max-width: 800px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 1;
+        }
+        
+        .stats-bar {
+            background: #f0f7ff;
+            padding: 15px 40px;
+            display: flex;
+            justify-content: space-between;
+            border-bottom: 1px solid #dce7f7;
+            font-size: 0.95rem;
+        }
+        
+        .stat-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .stat-value {
+            font-weight: bold;
+            color: #1a6dcc;
+            font-size: 1.2rem;
+        }
+        
+        .controls {
+            padding: 25px 40px;
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            background-color: #f8f9fa;
+            border-bottom: 1px solid #eaeaea;
+            flex-wrap: wrap;
+        }
+        
+        .btn {
+            padding: 15px 35px;
+            font-size: 1.1rem;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        .btn-primary {
+            background: linear-gradient(to right, #4CAF50, #2E7D32);
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background: linear-gradient(to right, #43A047, #1B5E20);
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+        }
+        
+        .btn-secondary {
+            background: linear-gradient(to right, #2196F3, #0D47A1);
+            color: white;
+        }
+        
+        .btn-secondary:hover {
+            background: linear-gradient(to right, #1E88E5, #0D3C82);
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+        }
+        
+        .btn-reset {
+            background: linear-gradient(to right, #FF9800, #EF6C00);
+            color: white;
+        }
+        
+        .btn-reset:hover {
+            background: linear-gradient(to right, #F57C00, #E65100);
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+        }
+        
+        .btn-export {
+            background: linear-gradient(to right, #9C27B0, #7B1FA2);
+            color: white;
+        }
+        
+        .btn-export:hover {
+            background: linear-gradient(to right, #8E24AA, #6A1B9A);
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+        }
+        
+        .btn-change {
+            background: linear-gradient(to right, #FF4081, #F50057);
+            color: white;
+            padding: 8px 15px;
+            font-size: 0.9rem;
+        }
+        
+        .btn-change:hover {
+            background: linear-gradient(to right, #F50057, #C51162);
+            transform: translateY(-2px);
+        }
+        
+        .results-container {
+            padding: 30px 40px;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(450px, 1fr));
+            gap: 25px;
+        }
+        
+        .grade-section {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.08);
+            transition: transform 0.3s ease;
+            border-top: 5px solid;
+        }
+        
+        .grade-section:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 25px rgba(0, 0, 0, 0.12);
+        }
+        
+        .grade-7 {
+            border-top-color: #FF5722;
+        }
+        
+        .grade-8 {
+            border-top-color: #2196F3;
+        }
+        
+        .grade-9 {
+            border-top-color: #4CAF50;
+        }
+        
+        .grade-title {
+            font-size: 1.8rem;
+            margin-bottom: 20px;
+            color: #333;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .grade-title i {
+            font-size: 1.5rem;
+        }
+        
+        .teacher-card {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 15px;
+            border-left: 4px solid;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+        
+        .teacher-card:hover {
+            background: #e9ecef;
+            transform: translateX(5px);
+        }
+        
+        .teacher-name {
+            font-size: 1.4rem;
+            font-weight: 600;
+            color: #2c3e50;
+            margin-bottom: 8px;
+        }
+        
+        .teacher-info {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 5px;
+            color: #555;
+        }
+        
+        .teacher-subject {
+            background: rgba(0, 0, 0, 0.05);
+            padding: 3px 10px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            display: inline-block;
+        }
+        
+        .subject-语文 { background-color: #ffebee; color: #c62828; }
+        .subject-数学 { background-color: #e3f2fd; color: #1565c0; }
+        .subject-英语 { background-color: #e8f5e9; color: #2e7d32; }
+        .subject-道德与法治 { background-color: #fff3e0; color: #ef6c00; }
+        .subject-历史 { background-color: #f3e5f5; color: #7b1fa2; }
+        .subject-地理 { background-color: #e0f2f1; color: #00695c; }
+        .subject-物理 { background-color: #e8eaf6; color: #283593; }
+        .subject-化学 { background-color: #fff8e1; color: #ff8f00; }
+        .subject-生物 { background-color: #e8f5e9; color: #1b5e20; }
+        .subject-信息科技 { background-color: #fce4ec; color: #880e4f; }
+        .subject-音乐 { background-color: #fff3e0; color: #e65100; }
+        .subject-体育与健康 { background-color: #e0f2f1; color: #004d40; }
+        .subject-美术 { background-color: #f3e5f5; color: #6a1b9a; }
+        .subject-书写 { background-color: #fff8e1; color: #f57f17; }
+        .subject-劳动技术 { background-color: #e8f5e9; color: #1b5e20; }
+        .subject-心理健康 { background-color: #e3f2fd; color: #0d47a1; }
+        
+        .selected-teacher {
+            background: #e8f5e9;
+            border-left-color: #4CAF50;
+        }
+        
+        .teacher-actions {
+            display: flex;
+            justify-content: flex-end;
+            margin-top: 10px;
+            gap: 10px;
+        }
+        
+        .selected-list {
+            padding: 0 40px 40px;
+        }
+        
+        .selected-title {
+            font-size: 1.5rem;
+            margin-bottom: 20px;
+            color: #333;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #eee;
+        }
+        
+        .selected-teachers-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 20px;
+        }
+        
+        .selected-item {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            border-left: 5px solid #2196F3;
+        }
+        
+        .selected-icon {
+            background: #2196F3;
+            color: white;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+        }
+        
+        .selected-details h3 {
+            font-size: 1.2rem;
+            margin-bottom: 5px;
+            color: #333;
+        }
+        
+        .selected-details p {
+            color: #666;
+            font-size: 0.95rem;
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: #777;
+            font-size: 1.1rem;
+            grid-column: 1 / -1;
+        }
+        
+        .empty-state i {
+            font-size: 3rem;
+            margin-bottom: 15px;
+            color: #ccc;
+        }
+        
+        .month-indicator {
+            background: #FFF8E1;
+            border-radius: 10px;
+            padding: 15px 25px;
+            margin: 0 40px 30px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-left: 5px solid #FFC107;
+        }
+        
+        .month-indicator h3 {
+            color: #333;
+            font-size: 1.2rem;
+        }
+        
+        .month-indicator .month {
+            font-weight: bold;
+            color: #FF9800;
+            font-size: 1.3rem;
+        }
+        
+        .counter {
+            background: #E3F2FD;
+            color: #1976D2;
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-weight: bold;
+        }
+        
+        .spinner {
+            display: none;
+            text-align: center;
+            margin: 30px 0;
+        }
+        
+        .spinner.active {
+            display: block;
+        }
+        
+        .spinner i {
+            font-size: 2.5rem;
+            color: #2196F3;
+            animation: spin 1.5s linear infinite;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .highlight {
+            animation: highlight 0.8s ease;
+        }
+        
+        @keyframes highlight {
+            0% { background-color: #FFF9C4; }
+            100% { background-color: inherit; }
+        }
+        
+        .footer {
+            text-align: center;
+            padding: 20px;
+            color: #666;
+            font-size: 0.9rem;
+            border-top: 1px solid #eee;
+            margin-top: 20px;
+        }
+        
+        .subject-filter {
+            padding: 15px 40px;
+            background: #f0f7ff;
+            border-bottom: 1px solid #dce7f7;
+        }
+        
+        .filter-title {
+            margin-bottom: 10px;
+            color: #555;
+            font-weight: 500;
+        }
+        
+        .filter-options {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        
+        .filter-btn {
+            padding: 8px 15px;
+            background: white;
+            border: 1px solid #ddd;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-size: 0.9rem;
+        }
+        
+        .filter-btn:hover {
+            background: #e3f2fd;
+        }
+        
+        .filter-btn.active {
+            background: #2196F3;
+            color: white;
+            border-color: #2196F3;
+        }
+        
+        .export-section {
+            padding: 0 40px 40px;
+            text-align: center;
+        }
+        
+        .export-container {
+            background: #E8F5E9;
+            border-radius: 15px;
+            padding: 30px;
+            border-left: 5px solid #4CAF50;
+            margin-bottom: 20px;
+        }
+        
+        .export-title {
+            font-size: 1.5rem;
+            margin-bottom: 15px;
+            color: #333;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+        
+        .export-description {
+            color: #666;
+            margin-bottom: 25px;
+            max-width: 800px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+        
+        .export-note {
+            background: #FFF8E1;
+            border-radius: 10px;
+            padding: 15px;
+            margin-top: 20px;
+            border-left: 4px solid #FFC107;
+            text-align: left;
+            font-size: 0.95rem;
+            color: #666;
+        }
+        
+        @media (max-width: 1200px) {
+            .results-container {
+                grid-template-columns: 1fr;
+            }
+            
+            .selected-teachers-container {
+                grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 2rem;
+            }
+            
+            .controls {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            .btn {
+                width: 100%;
+                max-width: 350px;
+            }
+            
+            .results-container, .selected-list, .subject-filter, .export-section {
+                padding: 20px;
+            }
+            
+            .month-indicator {
+                margin: 0 20px 20px;
+                flex-direction: column;
+                gap: 15px;
+                text-align: center;
+            }
+            
+            .stats-bar {
+                flex-direction: column;
+                gap: 10px;
+                align-items: flex-start;
+            }
+            
+            .teacher-actions {
+                justify-content: flex-start;
+                flex-wrap: wrap;
+            }
+            
+            .export-container {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1><i class="fas fa-school"></i> 新时代中学作业检查生成表</h1>
+            <p>随机抽查系统 - 每月从每个年级随机抽取两位教师及其任课班级进行检查</p>
+        </div>
+        
+        <div class="stats-bar">
+            <div class="stat-item">
+                <i class="fas fa-chalkboard-teacher"></i>
+                <span>教师总数: <span class="stat-value" id="totalTeachers">0</span> 位</span>
+            </div>
+            <div class="stat-item">
+                <i class="fas fa-graduation-cap"></i>
+                <span>班级总数: <span class="stat-value" id="totalClasses">0</span> 个</span>
+            </div>
+            <div class="stat-item">
+                <i class="fas fa-book"></i>
+                <span>学科总数: <span class="stat-value" id="totalSubjects">0</span> 门</span>
+            </div>
+            <div class="stat-item">
+                <i class="fas fa-calendar-check"></i>
+                <span>本月已抽取: <span class="stat-value" id="selectedCount">0</span> 位</span>
+            </div>
+        </div>
+        
+        <div class="month-indicator">
+            <div>
+                <h3>当前检查月份：<span class="month" id="currentMonth">2023年11月</span></h3>
+                <p>系统确保每月每个教师只被抽取一次，重置后将恢复所有教师为可抽取状态</p>
+            </div>
+            <div>
+                <p>抽取规则：每个年级随机抽取2位教师，包含所有学科</p>
+            </div>
+        </div>
+        
+        <div class="subject-filter">
+            <div class="filter-title">学科筛选（显示所有教师时生效）:</div>
+            <div class="filter-options" id="subjectFilter">
+                <button class="filter-btn active" data-subject="all">全部学科</button>
+                <!-- 学科按钮将通过JavaScript动态生成 -->
+            </div>
+        </div>
+        
+        <div class="controls">
+            <button class="btn btn-primary" id="drawBtn">
+                <i class="fas fa-random"></i> 开始随机抽签
+            </button>
+            <button class="btn btn-secondary" id="showAllBtn">
+                <i class="fas fa-eye"></i> 显示所有教师
+            </button>
+            <button class="btn btn-reset" id="resetBtn">
+                <i class="fas fa-redo"></i> 重置本月抽取记录
+            </button>
+        </div>
+        
+        <div class="spinner" id="spinner">
+            <i class="fas fa-spinner"></i>
+            <p>正在随机抽取中，请稍候...</p>
+        </div>
+        
+        <div class="results-container" id="resultsContainer">
+            <div class="grade-section grade-7">
+                <h2 class="grade-title"><i class="fas fa-graduation-cap"></i> 七年级</h2>
+                <div id="grade7Teachers">
+                    <div class="empty-state">
+                        <i class="fas fa-user-graduate"></i>
+                        <p>点击"开始随机抽签"按钮抽取七年级教师</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="grade-section grade-8">
+                <h2 class="grade-title"><i class="fas fa-graduation-cap"></i> 八年级</h2>
+                <div id="grade8Teachers">
+                    <div class="empty-state">
+                        <i class="fas fa-user-graduate"></i>
+                        <p>点击"开始随机抽签"按钮抽取八年级教师</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="grade-section grade-9">
+                <h2 class="grade-title"><i class="fas fa-graduation-cap"></i> 九年级</h2>
+                <div id="grade9Teachers">
+                    <div class="empty-state">
+                        <i class="fas fa-user-graduate"></i>
+                        <p>点击"开始随机抽签"按钮抽取九年级教师</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="selected-list">
+            <h2 class="selected-title"><i class="fas fa-clipboard-check"></i> 本月已抽取教师</h2>
+            <div class="selected-teachers-container" id="selectedTeachers">
+                <div class="empty-state">
+                    <i class="fas fa-clipboard-list"></i>
+                    <p>本月尚未抽取任何教师</p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="export-section">
+            <div class="export-container">
+                <h2 class="export-title"><i class="fas fa-file-excel"></i> Excel导出功能</h2>
+                <p class="export-description">
+                    点击下方"导出Excel"按钮，可将本月已抽取的教师数据导出为Excel文件，包含年级、班级、学科、任课教师和抽取日期等信息。
+                </p>
+                <button class="btn btn-export" id="exportBtn">
+                    <i class="fas fa-file-excel"></i> 导出Excel文件
+                </button>
+                <div class="export-note">
+                    <p><strong>注意：</strong></p>
+                    <p>1. 跨年级任教的教师，只保留被抽取到的年级和班级信息。</p>
+                    <p>2. 导出的Excel文件将包含本月所有已抽取教师的详细记录。</p>
+                    <p>3. 文件名格式为：新时代中学作业检查抽查记录_当前月份.xlsx</p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="footer">
+            <p>新时代中学教学管理系统 &copy; 2023 | 作业检查随机抽查系统 v2.2</p>
+            <p>数据统计：七年级17个班级，八年级15个班级，九年级16个班级，包含所有学科</p>
+        </div>
+    </div>
+
+    <script>
+        // 完整的教师数据（从Excel中提取的所有数据）
+        const teacherData = {
+            "七年级": [
+                // 语文
+                {grade: "七年级", class: "287班", subject: "语文", teacher: "焦碧仕"},
+                {grade: "七年级", class: "288班", subject: "语文", teacher: "陶立珊"},
+                {grade: "七年级", class: "289班", subject: "语文", teacher: "杨双林"},
+                {grade: "七年级", class: "290班", subject: "语文", teacher: "杨雪林"},
+                {grade: "七年级", class: "291班", subject: "语文", teacher: "何左赵"},
+                {grade: "七年级", class: "292班", subject: "语文", teacher: "张宗庭"},
+                {grade: "七年级", class: "293班", subject: "语文", teacher: "杨雪林"},
+                {grade: "七年级", class: "294班", subject: "语文", teacher: "杨双林"},
+                {grade: "七年级", class: "295班", subject: "语文", teacher: "张宗庭"},
+                {grade: "七年级", class: "296班", subject: "语文", teacher: "何左赵"},
+                {grade: "七年级", class: "297班", subject: "语文", teacher: "欧金华"},
+                {grade: "七年级", class: "298班", subject: "语文", teacher: "王正琦"},
+                {grade: "七年级", class: "299班", subject: "语文", teacher: "欧金华"},
+                {grade: "七年级", class: "300班", subject: "语文", teacher: "陶立珊"},
+                {grade: "七年级", class: "301班", subject: "语文", teacher: "王正琦"},
+                {grade: "七年级", class: "302班", subject: "语文", teacher: "和艳欣"},
+                {grade: "七年级", class: "303班", subject: "语文", teacher: "吴俊蓉"},
+                // 数学
+                {grade: "七年级", class: "287班", subject: "数学", teacher: "丁继冉"},
+                {grade: "七年级", class: "288班", subject: "数学", teacher: "董嘉玲"},
+                {grade: "七年级", class: "289班", subject: "数学", teacher: "张陈花"},
+                {grade: "七年级", class: "290班", subject: "数学", teacher: "高庆嵘"},
+                {grade: "七年级", class: "291班", subject: "数学", teacher: "田应慧"},
+                {grade: "七年级", class: "292班", subject: "数学", teacher: "丁继冉"},
+                {grade: "七年级", class: "293班", subject: "数学", teacher: "田应慧"},
+                {grade: "七年级", class: "294班", subject: "数学", teacher: "史彦胶"},
+                {grade: "七年级", class: "295班", subject: "数学", teacher: "陈雪飞"},
+                {grade: "七年级", class: "296班", subject: "数学", teacher: "刘玉何"},
+                {grade: "七年级", class: "297班", subject: "数学", teacher: "和翠兰"},
+                {grade: "七年级", class: "298班", subject: "数学", teacher: "董嘉玲"},
+                {grade: "七年级", class: "299班", subject: "数学", teacher: "徐里"},
+                {grade: "七年级", class: "300班", subject: "数学", teacher: "张陈花"},
+                {grade: "七年级", class: "301班", subject: "数学", teacher: "高庆嵘"},
+                {grade: "七年级", class: "302班", subject: "数学", teacher: "和翠兰"},
+                {grade: "七年级", class: "303班", subject: "数学", teacher: "史彦胶"},
+                // 英语
+                {grade: "七年级", class: "287班", subject: "英语", teacher: "杨冬丁"},
+                {grade: "七年级", class: "288班", subject: "英语", teacher: "李义飞"},
+                {grade: "七年级", class: "289班", subject: "英语", teacher: "彭朝香"},
+                {grade: "七年级", class: "290班", subject: "英语", teacher: "何福英"},
+                {grade: "七年级", class: "291班", subject: "英语", teacher: "彭朝香"},
+                {grade: "七年级", class: "292班", subject: "英语", teacher: "吴琼花"},
+                {grade: "七年级", class: "293班", subject: "英语", teacher: "何福英"},
+                {grade: "七年级", class: "294班", subject: "英语", teacher: "段琼燕"},
+                {grade: "七年级", class: "295班", subject: "英语", teacher: "陈健华"},
+                {grade: "七年级", class: "296班", subject: "英语", teacher: "吴琼花"},
+                {grade: "七年级", class: "297班", subject: "英语", teacher: "字建鑫"},
+                {grade: "七年级", class: "298班", subject: "英语", teacher: "李顺洁"},
+                {grade: "七年级", class: "299班", subject: "英语", teacher: "段琼燕"},
+                {grade: "七年级", class: "300班", subject: "英语", teacher: "字建鑫"},
+                {grade: "七年级", class: "301班", subject: "英语", teacher: "杨冬丁"},
+                {grade: "七年级", class: "302班", subject: "英语", teacher: "李顺洁"},
+                {grade: "七年级", class: "303班", subject: "英语", teacher: "李义飞"},
+                // 道德与法治
+                {grade: "七年级", class: "287班", subject: "道德与法治", teacher: "黄吉"},
+                {grade: "七年级", class: "288班", subject: "道德与法治", teacher: "陈杨春"},
+                {grade: "七年级", class: "289班", subject: "道德与法治", teacher: "黄吉"},
+                {grade: "七年级", class: "290班", subject: "道德与法治", teacher: "和子皓"},
+                {grade: "七年级", class: "291班", subject: "道德与法治", teacher: "黄吉"},
+                {grade: "七年级", class: "292班", subject: "道德与法治", teacher: "和子皓"},
+                {grade: "七年级", class: "293班", subject: "道德与法治", teacher: "杨贤"},
+                {grade: "七年级", class: "294班", subject: "道德与法治", teacher: "黄吉"},
+                {grade: "七年级", class: "295班", subject: "道德与法治", teacher: "和子皓"},
+                {grade: "七年级", class: "296班", subject: "道德与法治", teacher: "黄吉"},
+                {grade: "七年级", class: "297班", subject: "道德与法治", teacher: "和子皓"},
+                {grade: "七年级", class: "298班", subject: "道德与法治", teacher: "黄吉"},
+                {grade: "七年级", class: "299班", subject: "道德与法治", teacher: "和子皓"},
+                {grade: "七年级", class: "300班", subject: "道德与法治", teacher: "和子皓"},
+                {grade: "七年级", class: "301班", subject: "道德与法治", teacher: "陈杨春"},
+                {grade: "七年级", class: "302班", subject: "道德与法治", teacher: "杨贤"},
+                {grade: "七年级", class: "303班", subject: "道德与法治", teacher: "陈杨春"},
+                // 历史
+                {grade: "七年级", class: "287班", subject: "历史", teacher: "杨敏丽"},
+                {grade: "七年级", class: "288班", subject: "历史", teacher: "汤克燕"},
+                {grade: "七年级", class: "289班", subject: "历史", teacher: "赵兴集"},
+                {grade: "七年级", class: "290班", subject: "历史", teacher: "杨敏丽"},
+                {grade: "七年级", class: "291班", subject: "历史", teacher: "杨敏丽"},
+                {grade: "七年级", class: "292班", subject: "历史", teacher: "汤克燕"},
+                {grade: "七年级", class: "293班", subject: "历史", teacher: "张志芬"},
+                {grade: "七年级", class: "294班", subject: "历史", teacher: "赵兴集"},
+                {grade: "七年级", class: "295班", subject: "历史", teacher: "杨敏丽"},
+                {grade: "七年级", class: "296班", subject: "历史", teacher: "汤克燕"},
+                {grade: "七年级", class: "297班", subject: "历史", teacher: "赵兴集"},
+                {grade: "七年级", class: "298班", subject: "历史", teacher: "张志芬"},
+                {grade: "七年级", class: "299班", subject: "历史", teacher: "张志芬"},
+                {grade: "七年级", class: "300班", subject: "历史", teacher: "汤克燕"},
+                {grade: "七年级", class: "301班", subject: "历史", teacher: "赵兴集"},
+                {grade: "七年级", class: "302班", subject: "历史", teacher: "张志芬"},
+                {grade: "七年级", class: "303班", subject: "历史", teacher: "杨敏丽"},
+                // 地理
+                {grade: "七年级", class: "287班", subject: "地理", teacher: "杨娟"},
+                {grade: "七年级", class: "288班", subject: "地理", teacher: "万港"},
+                {grade: "七年级", class: "289班", subject: "地理", teacher: "李福堂"},
+                {grade: "七年级", class: "290班", subject: "地理", teacher: "李堃杨"},
+                {grade: "七年级", class: "291班", subject: "地理", teacher: "杨娟"},
+                {grade: "七年级", class: "292班", subject: "地理", teacher: "万港"},
+                {grade: "七年级", class: "293班", subject: "地理", teacher: "李福堂"},
+                {grade: "七年级", class: "294班", subject: "地理", teacher: "李堃杨"},
+                {grade: "七年级", class: "295班", subject: "地理", teacher: "杨娟"},
+                {grade: "七年级", class: "296班", subject: "地理", teacher: "万港"},
+                {grade: "七年级", class: "297班", subject: "地理", teacher: "李福堂"},
+                {grade: "七年级", class: "298班", subject: "地理", teacher: "李堃杨"},
+                {grade: "七年级", class: "299班", subject: "地理", teacher: "杨娟"},
+                {grade: "七年级", class: "300班", subject: "地理", teacher: "万港"},
+                {grade: "七年级", class: "301班", subject: "地理", teacher: "李福堂"},
+                {grade: "七年级", class: "302班", subject: "地理", teacher: "万港"},
+                {grade: "七年级", class: "303班", subject: "地理", teacher: "杨娟"},
+                // 生物
+                {grade: "七年级", class: "287班", subject: "生物", teacher: "敖青荣"},
+                {grade: "七年级", class: "288班", subject: "生物", teacher: "王绍龙"},
+                {grade: "七年级", class: "289班", subject: "生物", teacher: "陈建梅"},
+                {grade: "七年级", class: "290班", subject: "生物", teacher: "田应军"},
+                {grade: "七年级", class: "291班", subject: "生物", teacher: "敖青荣"},
+                {grade: "七年级", class: "292班", subject: "生物", teacher: "王绍龙"},
+                {grade: "七年级", class: "293班", subject: "生物", teacher: "陈建梅"},
+                {grade: "七年级", class: "294班", subject: "生物", teacher: "田应军"},
+                {grade: "七年级", class: "295班", subject: "生物", teacher: "敖青荣"},
+                {grade: "七年级", class: "296班", subject: "生物", teacher: "王绍龙"},
+                {grade: "七年级", class: "297班", subject: "生物", teacher: "陈建梅"},
+                {grade: "七年级", class: "298班", subject: "生物", teacher: "田应军"},
+                {grade: "七年级", class: "299班", subject: "生物", teacher: "敖青荣"},
+                {grade: "七年级", class: "300班", subject: "生物", teacher: "陈建梅"},
+                {grade: "七年级", class: "301班", subject: "生物", teacher: "陈建梅"},
+                {grade: "七年级", class: "302班", subject: "生物", teacher: "田应军"},
+                {grade: "七年级", class: "303班", subject: "生物", teacher: "敖青荣"},
+                // 信息科技
+                {grade: "七年级", class: "287班", subject: "信息科技", teacher: "李何琴"},
+                {grade: "七年级", class: "288班", subject: "信息科技", teacher: "赵新喜"},
+                {grade: "七年级", class: "289班", subject: "信息科技", teacher: "胡建军"},
+                {grade: "七年级", class: "290班", subject: "信息科技", teacher: "赵玉宏"},
+                {grade: "七年级", class: "291班", subject: "信息科技", teacher: "胡建军"},
+                {grade: "七年级", class: "292班", subject: "信息科技", teacher: "赵玉宏"},
+                {grade: "七年级", class: "293班", subject: "信息科技", teacher: "赵新喜"},
+                {grade: "七年级", class: "294班", subject: "信息科技", teacher: "胡建军"},
+                {grade: "七年级", class: "295班", subject: "信息科技", teacher: "赵玉宏"},
+                {grade: "七年级", class: "296班", subject: "信息科技", teacher: "周运飞"},
+                {grade: "七年级", class: "297班", subject: "信息科技", teacher: "李何琴"},
+                {grade: "七年级", class: "298班", subject: "信息科技", teacher: "赵新喜"},
+                {grade: "七年级", class: "299班", subject: "信息科技", teacher: "周运飞"},
+                {grade: "七年级", class: "300班", subject: "信息科技", teacher: "赵玉宏"},
+                {grade: "七年级", class: "301班", subject: "信息科技", teacher: "周运飞"},
+                {grade: "七年级", class: "302班", subject: "信息科技", teacher: "李何琴"},
+                {grade: "七年级", class: "303班", subject: "信息科技", teacher: "赵新喜"},
+                // 音乐
+                {grade: "七年级", class: "287班", subject: "音乐", teacher: "段成丽"},
+                {grade: "七年级", class: "288班", subject: "音乐", teacher: "何才生"},
+                {grade: "七年级", class: "289班", subject: "音乐", teacher: "吴华兴"},
+                {grade: "七年级", class: "290班", subject: "音乐", teacher: "石宝川"},
+                {grade: "七年级", class: "291班", subject: "音乐", teacher: "段成丽"},
+                {grade: "七年级", class: "292班", subject: "音乐", teacher: "何才生"},
+                {grade: "七年级", class: "293班", subject: "音乐", teacher: "吴华兴"},
+                {grade: "七年级", class: "294班", subject: "音乐", teacher: "石宝川"},
+                {grade: "七年级", class: "295班", subject: "音乐", teacher: "段成丽"},
+                {grade: "七年级", class: "296班", subject: "音乐", teacher: "吴华兴"},
+                {grade: "七年级", class: "297班", subject: "音乐", teacher: "吴华兴"},
+                {grade: "七年级", class: "298班", subject: "音乐", teacher: "石宝川"},
+                {grade: "七年级", class: "299班", subject: "音乐", teacher: "段成丽"},
+                {grade: "七年级", class: "300班", subject: "音乐", teacher: "何才生"},
+                {grade: "七年级", class: "301班", subject: "音乐", teacher: "吴华兴"},
+                {grade: "七年级", class: "302班", subject: "音乐", teacher: "段成丽"},
+                {grade: "七年级", class: "303班", subject: "音乐", teacher: "段成丽"},
+                // 体育与健康
+                {grade: "七年级", class: "287班", subject: "体育与健康", teacher: "刘博"},
+                {grade: "七年级", class: "288班", subject: "体育与健康", teacher: "和学诚"},
+                {grade: "七年级", class: "289班", subject: "体育与健康", teacher: "杨俊"},
+                {grade: "七年级", class: "290班", subject: "体育与健康", teacher: "刘博"},
+                {grade: "七年级", class: "291班", subject: "体育与健康", teacher: "和学诚"},
+                {grade: "七年级", class: "292班", subject: "体育与健康", teacher: "徐超"},
+                {grade: "七年级", class: "293班", subject: "体育与健康", teacher: "刘博"},
+                {grade: "七年级", class: "294班", subject: "体育与健康", teacher: "杨俊"},
+                {grade: "七年级", class: "295班", subject: "体育与健康", teacher: "徐超"},
+                {grade: "七年级", class: "296班", subject: "体育与健康", teacher: "杨俊"},
+                {grade: "七年级", class: "297班", subject: "体育与健康", teacher: "刘博"},
+                {grade: "七年级", class: "298班", subject: "体育与健康", teacher: "徐超"},
+                {grade: "七年级", class: "299班", subject: "体育与健康", teacher: "刘博"},
+                {grade: "七年级", class: "300班", subject: "体育与健康", teacher: "和学诚"},
+                {grade: "七年级", class: "301班", subject: "体育与健康", teacher: "和学诚"},
+                {grade: "七年级", class: "302班", subject: "体育与健康", teacher: "徐超"},
+                {grade: "七年级", class: "303班", subject: "体育与健康", teacher: "徐超"},
+                // 美术
+                {grade: "七年级", class: "287班", subject: "美术", teacher: "史慧"},
+                {grade: "七年级", class: "288班", subject: "美术", teacher: "史慧"},
+                {grade: "七年级", class: "289班", subject: "美术", teacher: "周金兰"},
+                {grade: "七年级", class: "290班", subject: "美术", teacher: "胡云香"},
+                {grade: "七年级", class: "291班", subject: "美术", teacher: "佟桂鲜"},
+                {grade: "七年级", class: "292班", subject: "美术", teacher: "史慧"},
+                {grade: "七年级", class: "293班", subject: "美术", teacher: "佟桂鲜"},
+                {grade: "七年级", class: "294班", subject: "美术", teacher: "佟桂鲜"},
+                {grade: "七年级", class: "295班", subject: "美术", teacher: "佟桂鲜"},
+                {grade: "七年级", class: "296班", subject: "美术", teacher: "史慧"},
+                {grade: "七年级", class: "297班", subject: "美术", teacher: "周金兰"},
+                {grade: "七年级", class: "298班", subject: "美术", teacher: "胡云香"},
+                {grade: "七年级", class: "299班", subject: "美术", teacher: "佟桂鲜"},
+                {grade: "七年级", class: "300班", subject: "美术", teacher: "史慧"},
+                {grade: "七年级", class: "301班", subject: "美术", teacher: "周金兰"},
+                {grade: "七年级", class: "302班", subject: "美术", teacher: "胡云香"},
+                {grade: "七年级", class: "303班", subject: "美术", teacher: "佟桂鲜"},
+                // 书写
+                {grade: "七年级", class: "287班", subject: "书写", teacher: "字毅东"},
+                {grade: "七年级", class: "288班", subject: "书写", teacher: "普左权"},
+                {grade: "七年级", class: "289班", subject: "书写", teacher: "字毅东"},
+                {grade: "七年级", class: "290班", subject: "书写", teacher: "普左权"},
+                {grade: "七年级", class: "291班", subject: "书写", teacher: "字毅东"},
+                {grade: "七年级", class: "292班", subject: "书写", teacher: "普左权"},
+                {grade: "七年级", class: "293班", subject: "书写", teacher: "字毅东"},
+                {grade: "七年级", class: "294班", subject: "书写", teacher: "普左权"},
+                {grade: "七年级", class: "295班", subject: "书写", teacher: "字毅东"},
+                {grade: "七年级", class: "296班", subject: "书写", teacher: "普左权"},
+                {grade: "七年级", class: "297班", subject: "书写", teacher: "字毅东"},
+                {grade: "七年级", class: "298班", subject: "书写", teacher: "普左权"},
+                {grade: "七年级", class: "299班", subject: "书写", teacher: "字毅东"},
+                {grade: "七年级", class: "300班", subject: "书写", teacher: "普左权"},
+                {grade: "七年级", class: "301班", subject: "书写", teacher: "字毅东"},
+                {grade: "七年级", class: "302班", subject: "书写", teacher: "普左权"},
+                {grade: "七年级", class: "303班", subject: "书写", teacher: "字毅东"},
+                // 劳动技术
+                {grade: "七年级", class: "287班", subject: "劳动技术", teacher: "和顶"},
+                {grade: "七年级", class: "288班", subject: "劳动技术", teacher: "韩碧英"},
+                {grade: "七年级", class: "289班", subject: "劳动技术", teacher: "和顶"},
+                {grade: "七年级", class: "290班", subject: "劳动技术", teacher: "韩碧英"},
+                {grade: "七年级", class: "291班", subject: "劳动技术", teacher: "杨顺发"},
+                {grade: "七年级", class: "292班", subject: "劳动技术", teacher: "和顶"},
+                {grade: "七年级", class: "293班", subject: "劳动技术", teacher: "韩碧英"},
+                {grade: "七年级", class: "294班", subject: "劳动技术", teacher: "和顶"},
+                {grade: "七年级", class: "295班", subject: "劳动技术", teacher: "韩碧英"},
+                {grade: "七年级", class: "296班", subject: "劳动技术", teacher: "和顶"},
+                {grade: "七年级", class: "297班", subject: "劳动技术", teacher: "杨顺发"},
+                {grade: "七年级", class: "298班", subject: "劳动技术", teacher: "韩碧英"},
+                {grade: "七年级", class: "299班", subject: "劳动技术", teacher: "杨顺发"},
+                {grade: "七年级", class: "300班", subject: "劳动技术", teacher: "韩碧英"},
+                {grade: "七年级", class: "301班", subject: "劳动技术", teacher: "杨顺发"},
+                {grade: "七年级", class: "302班", subject: "劳动技术", teacher: "和顶"},
+                {grade: "七年级", class: "303班", subject: "劳动技术", teacher: "韩碧英"},
+                // 心理健康
+                {grade: "七年级", class: "287班", subject: "心理健康", teacher: "赵胜何"},
+                {grade: "七年级", class: "288班", subject: "心理健康", teacher: "赵胜何"},
+                {grade: "七年级", class: "289班", subject: "心理健康", teacher: "赵胜何"},
+                {grade: "七年级", class: "290班", subject: "心理健康", teacher: "赵胜何"},
+                {grade: "七年级", class: "291班", subject: "心理健康", teacher: "赵胜何"},
+                {grade: "七年级", class: "292班", subject: "心理健康", teacher: "赵胜何"},
+                {grade: "七年级", class: "293班", subject: "心理健康", teacher: "赵胜何"},
+                {grade: "七年级", class: "294班", subject: "心理健康", teacher: "赵胜何"},
+                {grade: "七年级", class: "295班", subject: "心理健康", teacher: "赵胜何"},
+                {grade: "七年级", class: "296班", subject: "心理健康", teacher: "赵胜何"},
+                {grade: "七年级", class: "297班", subject: "心理健康", teacher: "赵胜何"},
+                {grade: "七年级", class: "298班", subject: "心理健康", teacher: "赵胜何"},
+                {grade: "七年级", class: "299班", subject: "心理健康", teacher: "赵胜何"},
+                {grade: "七年级", class: "300班", subject: "心理健康", teacher: "赵胜何"},
+                {grade: "七年级", class: "301班", subject: "心理健康", teacher: "赵胜何"},
+                {grade: "七年级", class: "302班", subject: "心理健康", teacher: "赵胜何"},
+                {grade: "七年级", class: "303班", subject: "心理健康", teacher: "赵胜何"}
+            ],
+            "八年级": [
+                // 语文
+                {grade: "八年级", class: "272班", subject: "语文", teacher: "姬仁香"},
+                {grade: "八年级", class: "273班", subject: "语文", teacher: "张微"},
+                {grade: "八年级", class: "274班", subject: "语文", teacher: "褚明乔"},
+                {grade: "八年级", class: "275班", subject: "语文", teacher: "段朴兰"},
+                {grade: "八年级", class: "276班", subject: "语文", teacher: "杨娇"},
+                {grade: "八年级", class: "277班", subject: "语文", teacher: "胡国泰"},
+                {grade: "八年级", class: "278班", subject: "语文", teacher: "姬仁香"},
+                {grade: "八年级", class: "279班", subject: "语文", teacher: "和记娜"},
+                {grade: "八年级", class: "280班", subject: "语文", teacher: "才利梅"},
+                {grade: "八年级", class: "281班", subject: "语文", teacher: "胡国泰"},
+                {grade: "八年级", class: "282班", subject: "语文", teacher: "和记娜"},
+                {grade: "八年级", class: "283班", subject: "语文", teacher: "张微"},
+                {grade: "八年级", class: "284班", subject: "语文", teacher: "段朴兰"},
+                {grade: "八年级", class: "285班", subject: "语文", teacher: "才利梅"},
+                {grade: "八年级", class: "286班", subject: "语文", teacher: "杨娇"},
+                // 数学
+                {grade: "八年级", class: "272班", subject: "数学", teacher: "杨春英"},
+                {grade: "八年级", class: "273班", subject: "数学", teacher: "尹春丽"},
+                {grade: "八年级", class: "274班", subject: "数学", teacher: "欧何梅"},
+                {grade: "八年级", class: "275班", subject: "数学", teacher: "尹春丽"},
+                {grade: "八年级", class: "276班", subject: "数学", teacher: "周洪青"},
+                {grade: "八年级", class: "277班", subject: "数学", teacher: "何汝菊"},
+                {grade: "八年级", class: "278班", subject: "数学", teacher: "欧何梅"},
+                {grade: "八年级", class: "279班", subject: "数学", teacher: "杨建平"},
+                {grade: "八年级", class: "280班", subject: "数学", teacher: "杨春英"},
+                {grade: "八年级", class: "281班", subject: "数学", teacher: "张钰"},
+                {grade: "八年级", class: "282班", subject: "数学", teacher: "张钰"},
+                {grade: "八年级", class: "283班", subject: "数学", teacher: "恒艳梅"},
+                {grade: "八年级", class: "284班", subject: "数学", teacher: "何汝菊"},
+                {grade: "八年级", class: "285班", subject: "数学", teacher: "杨建平"},
+                {grade: "八年级", class: "286班", subject: "数学", teacher: "恒艳梅"},
+                // 英语
+                {grade: "八年级", class: "272班", subject: "英语", teacher: "刘海兰"},
+                {grade: "八年级", class: "273班", subject: "英语", teacher: "苏琼"},
+                {grade: "八年级", class: "274班", subject: "英语", teacher: "袁杨芳"},
+                {grade: "八年级", class: "275班", subject: "英语", teacher: "张雪芳"},
+                {grade: "八年级", class: "276班", subject: "英语", teacher: "董加智"},
+                {grade: "八年级", class: "277班", subject: "英语", teacher: "李月娥"},
+                {grade: "八年级", class: "278班", subject: "英语", teacher: "陈海瑜"},
+                {grade: "八年级", class: "279班", subject: "英语", teacher: "苏琼"},
+                {grade: "八年级", class: "280班", subject: "英语", teacher: "袁明月"},
+                {grade: "八年级", class: "281班", subject: "英语", teacher: "刘海兰"},
+                {grade: "八年级", class: "282班", subject: "英语", teacher: "李月娥"},
+                {grade: "八年级", class: "283班", subject: "英语", teacher: "陈海瑜"},
+                {grade: "八年级", class: "284班", subject: "英语", teacher: "袁明月"},
+                {grade: "八年级", class: "285班", subject: "英语", teacher: "段树园"},
+                {grade: "八年级", class: "286班", subject: "英语", teacher: "张雪芳"},
+                // 道德与法治
+                {grade: "八年级", class: "272班", subject: "道德与法治", teacher: "张丽丹"},
+                {grade: "八年级", class: "273班", subject: "道德与法治", teacher: "杨会香"},
+                {grade: "八年级", class: "274班", subject: "道德与法治", teacher: "杨春梅"},
+                {grade: "八年级", class: "275班", subject: "道德与法治", teacher: "和怡彤"},
+                {grade: "八年级", class: "276班", subject: "道德与法治", teacher: "杨会香"},
+                {grade: "八年级", class: "277班", subject: "道德与法治", teacher: "张丽丹"},
+                {grade: "八年级", class: "278班", subject: "道德与法治", teacher: "张丽丹"},
+                {grade: "八年级", class: "279班", subject: "道德与法治", teacher: "和怡彤"},
+                {grade: "八年级", class: "280班", subject: "道德与法治", teacher: "杨会香"},
+                {grade: "八年级", class: "281班", subject: "道德与法治", teacher: "张丽丹"},
+                {grade: "八年级", class: "282班", subject: "道德与法治", teacher: "和怡彤"},
+                {grade: "八年级", class: "283班", subject: "道德与法治", teacher: "杨会香"},
+                {grade: "八年级", class: "284班", subject: "道德与法治", teacher: "张丽丹"},
+                {grade: "八年级", class: "285班", subject: "道德与法治", teacher: "和怡彤"},
+                {grade: "八年级", class: "286班", subject: "道德与法治", teacher: "杨春梅"},
+                // 历史
+                {grade: "八年级", class: "272班", subject: "历史", teacher: "青里拉初"},
+                {grade: "八年级", class: "273班", subject: "历史", teacher: "赵建莲"},
+                {grade: "八年级", class: "274班", subject: "历史", teacher: "青里拉初"},
+                {grade: "八年级", class: "275班", subject: "历史", teacher: "郑云花"},
+                {grade: "八年级", class: "276班", subject: "历史", teacher: "青里拉初"},
+                {grade: "八年级", class: "277班", subject: "历史", teacher: "赵建莲"},
+                {grade: "八年级", class: "278班", subject: "历史", teacher: "赵建莲"},
+                {grade: "八年级", class: "279班", subject: "历史", teacher: "青里拉初"},
+                {grade: "八年级", class: "280班", subject: "历史", teacher: "郑云花"},
+                {grade: "八年级", class: "281班", subject: "历史", teacher: "郑云花"},
+                {grade: "八年级", class: "282班", subject: "历史", teacher: "赵建莲"},
+                {grade: "八年级", class: "283班", subject: "历史", teacher: "郑云花"},
+                {grade: "八年级", class: "284班", subject: "历史", teacher: "赵建莲"},
+                {grade: "八年级", class: "285班", subject: "历史", teacher: "青里拉初"},
+                {grade: "八年级", class: "286班", subject: "历史", teacher: "郑云花"},
+                // 地理
+                {grade: "八年级", class: "272班", subject: "地理", teacher: "何建军"},
+                {grade: "八年级", class: "273班", subject: "地理", teacher: "和晓云"},
+                {grade: "八年级", class: "274班", subject: "地理", teacher: "何建军"},
+                {grade: "八年级", class: "275班", subject: "地理", teacher: "颜昌金"},
+                {grade: "八年级", class: "276班", subject: "地理", teacher: "和晓云"},
+                {grade: "八年级", class: "277班", subject: "地理", teacher: "和晓云"},
+                {grade: "八年级", class: "278班", subject: "地理", teacher: "颜昌金"},
+                {grade: "八年级", class: "279班", subject: "地理", teacher: "张欣"},
+                {grade: "八年级", class: "280班", subject: "地理", teacher: "张欣"},
+                {grade: "八年级", class: "281班", subject: "地理", teacher: "张欣"},
+                {grade: "八年级", class: "282班", subject: "地理", teacher: "张欣"},
+                {grade: "八年级", class: "283班", subject: "地理", teacher: "和晓云"},
+                {grade: "八年级", class: "284班", subject: "地理", teacher: "颜昌金"},
+                {grade: "八年级", class: "285班", subject: "地理", teacher: "颜昌金"},
+                {grade: "八年级", class: "286班", subject: "地理", teacher: "张欣"},
+                // 物理
+                {grade: "八年级", class: "272班", subject: "物理", teacher: "余绍永"},
+                {grade: "八年级", class: "273班", subject: "物理", teacher: "杨水金"},
+                {grade: "八年级", class: "274班", subject: "物理", teacher: "洪泽"},
+                {grade: "八年级", class: "275班", subject: "物理", teacher: "杨水金"},
+                {grade: "八年级", class: "276班", subject: "物理", teacher: "余绍永"},
+                {grade: "八年级", class: "277班", subject: "物理", teacher: "海顺华"},
+                {grade: "八年级", class: "278班", subject: "物理", teacher: "孟雪松"},
+                {grade: "八年级", class: "279班", subject: "物理", teacher: "海顺华"},
+                {grade: "八年级", class: "280班", subject: "物理", teacher: "余绍永"},
+                {grade: "八年级", class: "281班", subject: "物理", teacher: "杨水金"},
+                {grade: "八年级", class: "282班", subject: "物理", teacher: "海顺华"},
+                {grade: "八年级", class: "283班", subject: "物理", teacher: "洪泽"},
+                {grade: "八年级", class: "284班", subject: "物理", teacher: "余绍永"},
+                {grade: "八年级", class: "285班", subject: "物理", teacher: "海顺华"},
+                {grade: "八年级", class: "286班", subject: "物理", teacher: "洪泽"},
+                // 生物
+                {grade: "八年级", class: "272班", subject: "生物", teacher: "段云艳"},
+                {grade: "八年级", class: "273班", subject: "生物", teacher: "段云艳"},
+                {grade: "八年级", class: "274班", subject: "生物", teacher: "汪文秀"},
+                {grade: "八年级", class: "275班", subject: "生物", teacher: "段云艳"},
+                {grade: "八年级", class: "276班", subject: "生物", teacher: "李向繁"},
+                {grade: "八年级", class: "277班", subject: "生物", teacher: "段云艳"},
+                {grade: "八年级", class: "278班", subject: "生物", teacher: "汪文秀"},
+                {grade: "八年级", class: "279班", subject: "生物", teacher: "吴旭燕"},
+                {grade: "八年级", class: "280班", subject: "生物", teacher: "李向繁"},
+                {grade: "八年级", class: "281班", subject: "生物", teacher: "吴旭燕"},
+                {grade: "八年级", class: "282班", subject: "生物", teacher: "汪文秀"},
+                {grade: "八年级", class: "283班", subject: "生物", teacher: "吴旭燕"},
+                {grade: "八年级", class: "284班", subject: "生物", teacher: "李向繁"},
+                {grade: "八年级", class: "285班", subject: "生物", teacher: "吴旭燕"},
+                {grade: "八年级", class: "286班", subject: "生物", teacher: "汪文秀"},
+                // 信息科技
+                {grade: "八年级", class: "272班", subject: "信息科技", teacher: "赵新喜"},
+                {grade: "八年级", class: "273班", subject: "信息科技", teacher: "李何琴"},
+                {grade: "八年级", class: "274班", subject: "信息科技", teacher: "赵新喜"},
+                {grade: "八年级", class: "275班", subject: "信息科技", teacher: "李何琴"},
+                {grade: "八年级", class: "276班", subject: "信息科技", teacher: "胡建军"},
+                {grade: "八年级", class: "277班", subject: "信息科技", teacher: "胡建军"},
+                {grade: "八年级", class: "278班", subject: "信息科技", teacher: "李何琴"},
+                {grade: "八年级", class: "279班", subject: "信息科技", teacher: "赵新喜"},
+                {grade: "八年级", class: "280班", subject: "信息科技", teacher: "赵玉宏"},
+                {grade: "八年级", class: "281班", subject: "信息科技", teacher: "胡建军"},
+                {grade: "八年级", class: "282班", subject: "信息科技", teacher: "周运飞"},
+                {grade: "八年级", class: "283班", subject: "信息科技", teacher: "胡建军"},
+                {grade: "八年级", class: "284班", subject: "信息科技", teacher: "周运飞"},
+                {grade: "八年级", class: "285班", subject: "信息科技", teacher: "周运飞"},
+                {grade: "八年级", class: "286班", subject: "信息科技", teacher: "赵玉宏"},
+                // 音乐
+                {grade: "八年级", class: "272班", subject: "音乐", teacher: "何才生"},
+                {grade: "八年级", class: "273班", subject: "音乐", teacher: "石宝川"},
+                {grade: "八年级", class: "274班", subject: "音乐", teacher: "吴华兴"},
+                {grade: "八年级", class: "275班", subject: "音乐", teacher: "何才生"},
+                {grade: "八年级", class: "276班", subject: "音乐", teacher: "石宝川"},
+                {grade: "八年级", class: "277班", subject: "音乐", teacher: "石宝川"},
+                {grade: "八年级", class: "278班", subject: "音乐", teacher: "石宝川"},
+                {grade: "八年级", class: "279班", subject: "音乐", teacher: "吴华兴"},
+                {grade: "八年级", class: "280班", subject: "音乐", teacher: "吴华兴"},
+                {grade: "八年级", class: "281班", subject: "音乐", teacher: "何才生"},
+                {grade: "八年级", class: "282班", subject: "音乐", teacher: "段成丽"},
+                {grade: "八年级", class: "283班", subject: "音乐", teacher: "何才生"},
+                {grade: "八年级", class: "284班", subject: "音乐", teacher: "何才生"},
+                {grade: "八年级", class: "285班", subject: "音乐", teacher: "石宝川"},
+                {grade: "八年级", class: "286班", subject: "音乐", teacher: "段成丽"},
+                // 体育与健康
+                {grade: "八年级", class: "272班", subject: "体育与健康", teacher: "姜自旭"},
+                {grade: "八年级", class: "273班", subject: "体育与健康", teacher: "毛强海"},
+                {grade: "八年级", class: "274班", subject: "体育与健康", teacher: "毛强海"},
+                {grade: "八年级", class: "275班", subject: "体育与健康", teacher: "姜自旭"},
+                {grade: "八年级", class: "276班", subject: "体育与健康", teacher: "和成"},
+                {grade: "八年级", class: "277班", subject: "体育与健康", teacher: "毛强海"},
+                {grade: "八年级", class: "278班", subject: "体育与健康", teacher: "姜自旭"},
+                {grade: "八年级", class: "279班", subject: "体育与健康", teacher: "和成"},
+                {grade: "八年级", class: "280班", subject: "体育与健康", teacher: "毛强海"},
+                {grade: "八年级", class: "281班", subject: "体育与健康", teacher: "姜自旭"},
+                {grade: "八年级", class: "282班", subject: "体育与健康", teacher: "和成"},
+                {grade: "八年级", class: "283班", subject: "体育与健康", teacher: "毛强海"},
+                {grade: "八年级", class: "284班", subject: "体育与健康", teacher: "和成"},
+                {grade: "八年级", class: "285班", subject: "体育与健康", teacher: "姜自旭"},
+                {grade: "八年级", class: "286班", subject: "体育与健康", teacher: "和成"},
+                // 美术
+                {grade: "八年级", class: "272班", subject: "美术", teacher: "史慧"},
+                {grade: "八年级", class: "273班", subject: "美术", teacher: "胡云香"},
+                {grade: "八年级", class: "274班", subject: "美术", teacher: "周金兰"},
+                {grade: "八年级", class: "275班", subject: "美术", teacher: "佟桂鲜"},
+                {grade: "八年级", class: "276班", subject: "美术", teacher: "胡云香"},
+                {grade: "八年级", class: "277班", subject: "美术", teacher: "周金兰"},
+                {grade: "八年级", class: "278班", subject: "美术", teacher: "佟桂鲜"},
+                {grade: "八年级", class: "279班", subject: "美术", teacher: "胡云香"},
+                {grade: "八年级", class: "280班", subject: "美术", teacher: "周金兰"},
+                {grade: "八年级", class: "281班", subject: "美术", teacher: "佟桂鲜"},
+                {grade: "八年级", class: "282班", subject: "美术", teacher: "胡云香"},
+                {grade: "八年级", class: "283班", subject: "美术", teacher: "周金兰"},
+                {grade: "八年级", class: "284班", subject: "美术", teacher: "史慧"},
+                {grade: "八年级", class: "285班", subject: "美术", teacher: "胡云香"},
+                {grade: "八年级", class: "286班", subject: "美术", teacher: "周金兰"},
+                // 劳动技术
+                {grade: "八年级", class: "272班", subject: "劳动技术", teacher: "和顶"},
+                {grade: "八年级", class: "273班", subject: "劳动技术", teacher: "韩碧英"},
+                {grade: "八年级", class: "274班", subject: "劳动技术", teacher: "和顶"},
+                {grade: "八年级", class: "275班", subject: "劳动技术", teacher: "杨顺发"},
+                {grade: "八年级", class: "276班", subject: "劳动技术", teacher: "韩碧英"},
+                {grade: "八年级", class: "277班", subject: "劳动技术", teacher: "杨顺发"},
+                {grade: "八年级", class: "278班", subject: "劳动技术", teacher: "和顶"},
+                {grade: "八年级", class: "279班", subject: "劳动技术", teacher: "杨顺发"},
+                {grade: "八年级", class: "280班", subject: "劳动技术", teacher: "韩碧英"},
+                {grade: "八年级", class: "281班", subject: "劳动技术", teacher: "杨顺发"},
+                {grade: "八年级", class: "282班", subject: "劳动技术", teacher: "和顶"},
+                {grade: "八年级", class: "283班", subject: "劳动技术", teacher: "韩碧英"},
+                {grade: "八年级", class: "284班", subject: "劳动技术", teacher: "和顶"},
+                {grade: "八年级", class: "285班", subject: "劳动技术", teacher: "韩碧英"},
+                {grade: "八年级", class: "286班", subject: "劳动技术", teacher: "和顶"}
+            ],
+            "九年级": [
+                // 语文
+                {grade: "九年级", class: "256班", subject: "语文", teacher: "杨文果"},
+                {grade: "九年级", class: "257班", subject: "语文", teacher: "杨文果"},
+                {grade: "九年级", class: "258班", subject: "语文", teacher: "李强"},
+                {grade: "九年级", class: "259班", subject: "语文", teacher: "刘雯婧"},
+                {grade: "九年级", class: "260班", subject: "语文", teacher: "尹昭叶"},
+                {grade: "九年级", class: "261班", subject: "语文", teacher: "乔秀花"},
+                {grade: "九年级", class: "262班", subject: "语文", teacher: "尹昭叶"},
+                {grade: "九年级", class: "263班", subject: "语文", teacher: "李强"},
+                {grade: "九年级", class: "264班", subject: "语文", teacher: "杨秀美"},
+                {grade: "九年级", class: "265班", subject: "语文", teacher: "字丽佺"},
+                {grade: "九年级", class: "266班", subject: "语文", teacher: "杨秀美"},
+                {grade: "九年级", class: "267班", subject: "语文", teacher: "肖学愿"},
+                {grade: "九年级", class: "268班", subject: "语文", teacher: "肖学愿"},
+                {grade: "九年级", class: "269班", subject: "语文", teacher: "刘雯婧"},
+                {grade: "九年级", class: "270班", subject: "语文", teacher: "乔秀花"},
+                {grade: "九年级", class: "271班", subject: "语文", teacher: "字丽佺"},
+                // 数学
+                {grade: "九年级", class: "256班", subject: "数学", teacher: "赵伟祥"},
+                {grade: "九年级", class: "257班", subject: "数学", teacher: "李小梅"},
+                {grade: "九年级", class: "258班", subject: "数学", teacher: "和国兴"},
+                {grade: "九年级", class: "259班", subject: "数学", teacher: "何道雄"},
+                {grade: "九年级", class: "260班", subject: "数学", teacher: "尚灿荣"},
+                {grade: "九年级", class: "261班", subject: "数学", teacher: "杨海东"},
+                {grade: "九年级", class: "262班", subject: "数学", teacher: "杨海东"},
+                {grade: "九年级", class: "263班", subject: "数学", teacher: "尚灿荣"},
+                {grade: "九年级", class: "264班", subject: "数学", teacher: "李小梅"},
+                {grade: "九年级", class: "265班", subject: "数学", teacher: "和国兴"},
+                {grade: "九年级", class: "266班", subject: "数学", teacher: "何道雄"},
+                {grade: "九年级", class: "267班", subject: "数学", teacher: "冯颖"},
+                {grade: "九年级", class: "268班", subject: "数学", teacher: "和雁"},
+                {grade: "九年级", class: "269班", subject: "数学", teacher: "和雁"},
+                {grade: "九年级", class: "270班", subject: "数学", teacher: "赵伟祥"},
+                {grade: "九年级", class: "271班", subject: "数学", teacher: "冯颖"},
+                // 英语
+                {grade: "九年级", class: "256班", subject: "英语", teacher: "杨桥丽"},
+                {grade: "九年级", class: "257班", subject: "英语", teacher: "陈阳丽"},
+                {grade: "九年级", class: "258班", subject: "英语", teacher: "杨静萍"},
+                {grade: "九年级", class: "259班", subject: "英语", teacher: "过建琴"},
+                {grade: "九年级", class: "260班", subject: "英语", teacher: "杨桥丽"},
+                {grade: "九年级", class: "261班", subject: "英语", teacher: "侯路"},
+                {grade: "九年级", class: "262班", subject: "英语", teacher: "杨静萍"},
+                {grade: "九年级", class: "263班", subject: "英语", teacher: "李建春"},
+                {grade: "九年级", class: "264班", subject: "英语", teacher: "侯路"},
+                {grade: "九年级", class: "265班", subject: "英语", teacher: "李建春"},
+                {grade: "九年级", class: "266班", subject: "英语", teacher: "汪治宇"},
+                {grade: "九年级", class: "267班", subject: "英语", teacher: "汪治宇"},
+                {grade: "九年级", class: "268班", subject: "英语", teacher: "杨灿菊"},
+                {grade: "九年级", class: "269班", subject: "英语", teacher: "杨灿菊"},
+                {grade: "九年级", class: "270班", subject: "英语", teacher: "过建琴"},
+                {grade: "九年级", class: "271班", subject: "英语", teacher: "陈阳丽"},
+                // 道德与法治
+                {grade: "九年级", class: "256班", subject: "道德与法治", teacher: "何丽芬"},
+                {grade: "九年级", class: "257班", subject: "道德与法治", teacher: "王艳娟"},
+                {grade: "九年级", class: "258班", subject: "道德与法治", teacher: "何丽芬"},
+                {grade: "九年级", class: "259班", subject: "道德与法治", teacher: "和银成"},
+                {grade: "九年级", class: "260班", subject: "道德与法治", teacher: "和银成"},
+                {grade: "九年级", class: "261班", subject: "道德与法治", teacher: "和银成"},
+                {grade: "九年级", class: "262班", subject: "道德与法治", teacher: "王艳娟"},
+                {grade: "九年级", class: "263班", subject: "道德与法治", teacher: "和怡彤"},
+                {grade: "九年级", class: "264班", subject: "道德与法治", teacher: "和银成"},
+                {grade: "九年级", class: "265班", subject: "道德与法治", teacher: "王艳娟"},
+                {grade: "九年级", class: "266班", subject: "道德与法治", teacher: "和银成"},
+                {grade: "九年级", class: "267班", subject: "道德与法治", teacher: "何丽芬"},
+                {grade: "九年级", class: "268班", subject: "道德与法治", teacher: "王艳娟"},
+                {grade: "九年级", class: "269班", subject: "道德与法治", teacher: "何丽芬"},
+                {grade: "九年级", class: "270班", subject: "道德与法治", teacher: "王艳娟"},
+                {grade: "九年级", class: "271班", subject: "道德与法治", teacher: "何丽芬"},
+                // 历史
+                {grade: "九年级", class: "256班", subject: "历史", teacher: "杨晓彦"},
+                {grade: "九年级", class: "257班", subject: "历史", teacher: "杨晓彦"},
+                {grade: "九年级", class: "258班", subject: "历史", teacher: "查金兰"},
+                {grade: "九年级", class: "259班", subject: "历史", teacher: "查金兰"},
+                {grade: "九年级", class: "260班", subject: "历史", teacher: "杨晓彦"},
+                {grade: "九年级", class: "261班", subject: "历史", teacher: "杨子铭"},
+                {grade: "九年级", class: "262班", subject: "历史", teacher: "杨子铭"},
+                {grade: "九年级", class: "263班", subject: "历史", teacher: "吴绍斌"},
+                {grade: "九年级", class: "264班", subject: "历史", teacher: "查金兰"},
+                {grade: "九年级", class: "265班", subject: "历史", teacher: "吴绍斌"},
+                {grade: "九年级", class: "266班", subject: "历史", teacher: "杨晓彦"},
+                {grade: "九年级", class: "267班", subject: "历史", teacher: "吴绍斌"},
+                {grade: "九年级", class: "268班", subject: "历史", teacher: "杨子铭"},
+                {grade: "九年级", class: "269班", subject: "历史", teacher: "吴绍斌"},
+                {grade: "九年级", class: "270班", subject: "历史", teacher: "杨子铭"},
+                {grade: "九年级", class: "271班", subject: "历史", teacher: "查金兰"},
+                // 物理
+                {grade: "九年级", class: "256班", subject: "物理", teacher: "张在浩"},
+                {grade: "九年级", class: "257班", subject: "物理", teacher: "孟雪松"},
+                {grade: "九年级", class: "258班", subject: "物理", teacher: "段松李"},
+                {grade: "九年级", class: "259班", subject: "物理", teacher: "彭四发"},
+                {grade: "九年级", class: "260班", subject: "物理", teacher: "张在浩"},
+                {grade: "九年级", class: "261班", subject: "物理", teacher: "杨敬薇"},
+                {grade: "九年级", class: "262班", subject: "物理", teacher: "欧有文"},
+                {grade: "九年级", class: "263班", subject: "物理", teacher: "彭四发"},
+                {grade: "九年级", class: "264班", subject: "物理", teacher: "彭四发"},
+                {grade: "九年级", class: "265班", subject: "物理", teacher: "段松李"},
+                {grade: "九年级", class: "266班", subject: "物理", teacher: "欧有文"},
+                {grade: "九年级", class: "267班", subject: "物理", teacher: "段松李"},
+                {grade: "九年级", class: "268班", subject: "物理", teacher: "杨敬薇"},
+                {grade: "九年级", class: "269班", subject: "物理", teacher: "欧有文"},
+                {grade: "九年级", class: "270班", subject: "物理", teacher: "杨敬薇"},
+                {grade: "九年级", class: "271班", subject: "物理", teacher: "张在浩"},
+                // 化学
+                {grade: "九年级", class: "256班", subject: "化学", teacher: "和春"},
+                {grade: "九年级", class: "257班", subject: "化学", teacher: "李胜彪"},
+                {grade: "九年级", class: "258班", subject: "化学", teacher: "董飞何"},
+                {grade: "九年级", class: "259班", subject: "化学", teacher: "唐顺全"},
+                {grade: "九年级", class: "260班", subject: "化学", teacher: "唐顺全"},
+                {grade: "九年级", class: "261班", subject: "化学", teacher: "李胜彪"},
+                {grade: "九年级", class: "262班", subject: "化学", teacher: "李胜彪"},
+                {grade: "九年级", class: "263班", subject: "化学", teacher: "李赵伟"},
+                {grade: "九年级", class: "264班", subject: "化学", teacher: "和春"},
+                {grade: "九年级", class: "265班", subject: "化学", teacher: "和春"},
+                {grade: "九年级", class: "266班", subject: "化学", teacher: "董杨军"},
+                {grade: "九年级", class: "267班", subject: "化学", teacher: "唐顺全"},
+                {grade: "九年级", class: "268班", subject: "化学", teacher: "董杨军"},
+                {grade: "九年级", class: "269班", subject: "化学", teacher: "董飞何"},
+                {grade: "九年级", class: "270班", subject: "化学", teacher: "董飞何"},
+                {grade: "九年级", class: "271班", subject: "化学", teacher: "董杨军"},
+                // 体育与健康
+                {grade: "九年级", class: "256班", subject: "体育与健康", teacher: "和杰涛"},
+                {grade: "九年级", class: "257班", subject: "体育与健康", teacher: "和杰涛"},
+                {grade: "九年级", class: "258班", subject: "体育与健康", teacher: "李银芳"},
+                {grade: "九年级", class: "259班", subject: "体育与健康", teacher: "和杰涛"},
+                {grade: "九年级", class: "260班", subject: "体育与健康", teacher: "田军成"},
+                {grade: "九年级", class: "261班", subject: "体育与健康", teacher: "和杰涛"},
+                {grade: "九年级", class: "262班", subject: "体育与健康", teacher: "田军成"},
+                {grade: "九年级", class: "263班", subject: "体育与健康", teacher: "和杰涛"},
+                {grade: "九年级", class: "264班", subject: "体育与健康", teacher: "李银芳"},
+                {grade: "九年级", class: "265班", subject: "体育与健康", teacher: "李银芳"},
+                {grade: "九年级", class: "266班", subject: "体育与健康", teacher: "李银芳"},
+                {grade: "九年级", class: "267班", subject: "体育与健康", teacher: "和成"},
+                {grade: "九年级", class: "268班", subject: "体育与健康", teacher: "田军成"},
+                {grade: "九年级", class: "269班", subject: "体育与健康", teacher: "李银芳"},
+                {grade: "九年级", class: "270班", subject: "体育与健康", teacher: "田军成"},
+                {grade: "九年级", class: "271班", subject: "体育与健康", teacher: "田军成"}
+            ]
+        };
+
+        // 初始化变量
+        let selectedTeachersThisMonth = new Set(); // 本月已抽取的教师
+        let allSelectedTeachers = []; // 所有已抽取的教师记录
+        let isFirstDraw = true; // 是否第一次抽取
+        let currentSubjectFilter = "all"; // 当前学科筛选
+        let uniqueSubjects = new Set(); // 所有学科
+        let currentSelections = { // 当前抽取结果
+            "七年级": [],
+            "八年级": [],
+            "九年级": []
+        };
+
+        // DOM元素
+        const drawBtn = document.getElementById('drawBtn');
+        const showAllBtn = document.getElementById('showAllBtn');
+        const exportBtn = document.getElementById('exportBtn');
+        const resetBtn = document.getElementById('resetBtn');
+        const spinner = document.getElementById('spinner');
+        const resultsContainer = document.getElementById('resultsContainer');
+        const selectedTeachersContainer = document.getElementById('selectedTeachers');
+        const selectedCountElement = document.getElementById('selectedCount');
+        const totalTeachersElement = document.getElementById('totalTeachers');
+        const totalClassesElement = document.getElementById('totalClasses');
+        const totalSubjectsElement = document.getElementById('totalSubjects');
+        const grade7Teachers = document.getElementById('grade7Teachers');
+        const grade8Teachers = document.getElementById('grade8Teachers');
+        const grade9Teachers = document.getElementById('grade9Teachers');
+        const subjectFilterContainer = document.getElementById('subjectFilter');
+
+        // 初始化显示当前月份
+        const currentDate = new Date();
+        const monthNames = ["1月", "2月", "3月", "4月", "5月", "6月", "7月", "8月", "9月", "10月", "11月", "12月"];
+        document.getElementById('currentMonth').textContent = `${currentDate.getFullYear()}年${monthNames[currentDate.getMonth()]}`;
+
+        // 统计信息
+        function calculateStats() {
+            let totalTeachers = 0;
+            let totalClasses = 0;
+            
+            // 收集所有学科
+            uniqueSubjects.clear();
+            
+            for (const grade in teacherData) {
+                const teachers = new Set();
+                const classes = new Set();
+                
+                teacherData[grade].forEach(item => {
+                    teachers.add(item.teacher);
+                    classes.add(item.class);
+                    uniqueSubjects.add(item.subject);
+                });
+                
+                totalTeachers += teachers.size;
+                totalClasses += classes.size;
+            }
+            
+            totalTeachersElement.textContent = totalTeachers;
+            totalClassesElement.textContent = totalClasses;
+            totalSubjectsElement.textContent = uniqueSubjects.size;
+            
+            // 生成学科筛选按钮
+            generateSubjectFilterButtons();
+        }
+
+        // 生成学科筛选按钮
+        function generateSubjectFilterButtons() {
+            subjectFilterContainer.innerHTML = '';
+            
+            // 添加"全部"按钮
+            const allBtn = document.createElement('button');
+            allBtn.className = 'filter-btn active';
+            allBtn.dataset.subject = 'all';
+            allBtn.textContent = '全部学科';
+            allBtn.addEventListener('click', () => {
+                setActiveFilter('all');
+                if (document.getElementById('showAllBtn').textContent.includes('显示所有教师')) {
+                    showAllTeachers();
+                }
+            });
+            subjectFilterContainer.appendChild(allBtn);
+            
+            // 添加各学科按钮
+            Array.from(uniqueSubjects).sort().forEach(subject => {
+                const btn = document.createElement('button');
+                btn.className = 'filter-btn';
+                btn.dataset.subject = subject;
+                btn.textContent = subject;
+                btn.addEventListener('click', () => {
+                    setActiveFilter(subject);
+                    if (document.getElementById('showAllBtn').textContent.includes('显示所有教师')) {
+                        showAllTeachers();
+                    }
+                });
+                subjectFilterContainer.appendChild(btn);
+            });
+        }
+
+        // 设置活动筛选
+        function setActiveFilter(subject) {
+            currentSubjectFilter = subject;
+            
+            // 更新按钮样式
+            document.querySelectorAll('.filter-btn').forEach(btn => {
+                if (btn.dataset.subject === subject) {
+                    btn.classList.add('active');
+                } else {
+                    btn.classList.remove('active');
+                }
+            });
+        }
+
+        // 从本地存储加载已抽取的教师
+        function loadSelectedTeachers() {
+            const saved = localStorage.getItem('newEraSelectedTeachers');
+            const savedThisMonth = localStorage.getItem('newEraSelectedThisMonth');
+            const savedSelections = localStorage.getItem('newEraCurrentSelections');
+            
+            if (saved) {
+                allSelectedTeachers = JSON.parse(saved);
+            }
+            
+            if (savedThisMonth) {
+                const parsed = JSON.parse(savedThisMonth);
+                selectedTeachersThisMonth = new Set(parsed);
+                updateSelectedCount();
+                updateSelectedTeachersDisplay();
+            }
+            
+            if (savedSelections) {
+                currentSelections = JSON.parse(savedSelections);
+                // 显示已保存的抽取结果
+                if (Object.keys(currentSelections).length > 0 && 
+                    (currentSelections["七年级"].length > 0 || 
+                     currentSelections["八年级"].length > 0 || 
+                     currentSelections["九年级"].length > 0)) {
+                    displaySelectedTeachers(currentSelections);
+                }
+            }
+        }
+
+        // 保存已抽取的教师到本地存储
+        function saveSelectedTeachers() {
+            localStorage.setItem('newEraSelectedTeachers', JSON.stringify(allSelectedTeachers));
+            localStorage.setItem('newEraSelectedThisMonth', JSON.stringify([...selectedTeachersThisMonth]));
+            localStorage.setItem('newEraCurrentSelections', JSON.stringify(currentSelections));
+        }
+
+        // 随机抽取教师
+        function drawRandomTeachers() {
+            // 显示加载动画
+            spinner.classList.add('active');
+            
+            // 模拟加载延迟
+            setTimeout(() => {
+                const selected = {};
+                
+                // 为每个年级抽取2位教师
+                for (const grade in teacherData) {
+                    // 过滤掉本月已抽取的教师
+                    const availableTeachers = teacherData[grade].filter(t => !selectedTeachersThisMonth.has(t.teacher));
+                    
+                    // 如果可用教师少于2位，显示警告
+                    if (availableTeachers.length < 2) {
+                        alert(`${grade}可用教师不足，无法抽取2位教师！`);
+                        continue;
+                    }
+                    
+                    // 随机选择2位教师
+                    const selectedForGrade = [];
+                    const usedTeachers = new Set();
+                    
+                    while (selectedForGrade.length < 2 && availableTeachers.length > 0) {
+                        const randomIndex = Math.floor(Math.random() * availableTeachers.length);
+                        const selectedTeacher = availableTeachers[randomIndex];
+                        
+                        // 确保不重复选择同一位教师
+                        if (!usedTeachers.has(selectedTeacher.teacher)) {
+                            selectedForGrade.push(selectedTeacher);
+                            usedTeachers.add(selectedTeacher.teacher);
+                            // 从可用教师列表中移除已选的教师
+                            availableTeachers.splice(randomIndex, 1);
+                        }
+                    }
+                    
+                    selected[grade] = selectedForGrade;
+                    currentSelections[grade] = selectedForGrade;
+                    
+                    // 添加到本月已抽取列表
+                    selectedForGrade.forEach(t => {
+                        selectedTeachersThisMonth.add(t.teacher);
+                        allSelectedTeachers.push({
+                            ...t,
+                            date: new Date().toLocaleDateString(),
+                            month: document.getElementById('currentMonth').textContent
+                        });
+                    });
+                }
+                
+                // 更新UI
+                updateSelectedCount();
+                updateSelectedTeachersDisplay();
+                displaySelectedTeachers(selected);
+                
+                // 保存到本地存储
+                saveSelectedTeachers();
+                
+                // 隐藏加载动画
+                spinner.classList.remove('active');
+                
+                // 如果不是第一次抽取，显示提示
+                if (!isFirstDraw) {
+                    showNotification("抽取完成！已更新本月抽查教师名单。");
+                }
+                
+                isFirstDraw = false;
+                
+            }, 1000); // 1秒延迟模拟加载
+        }
+
+        // 显示抽取的教师
+        function displaySelectedTeachers(selected) {
+            // 清空之前的显示
+            grade7Teachers.innerHTML = '';
+            grade8Teachers.innerHTML = '';
+            grade9Teachers.innerHTML = '';
+            
+            // 显示每个年级的抽取结果
+            for (const grade in selected) {
+                const container = grade === "七年级" ? grade7Teachers : 
+                                 grade === "八年级" ? grade8Teachers : grade9Teachers;
+                
+                if (selected[grade].length === 0) {
+                    container.innerHTML = '<div class="empty-state"><i class="fas fa-exclamation-circle"></i><p>本月该年级没有可抽取的教师</p></div>';
+                    continue;
+                }
+                
+                // 添加标题
+                const title = document.createElement('h3');
+                title.style.marginBottom = '15px';
+                title.style.color = '#555';
+                title.innerHTML = `<i class="fas fa-random"></i> ${grade}随机抽取结果`;
+                container.appendChild(title);
+                
+                selected[grade].forEach((teacher, index) => {
+                    const teacherCard = document.createElement('div');
+                    teacherCard.className = 'teacher-card selected-teacher';
+                    teacherCard.dataset.grade = grade;
+                    teacherCard.dataset.index = index;
+                    teacherCard.innerHTML = `
+                        <div class="teacher-name">${teacher.teacher} 老师</div>
+                        <div class="teacher-info">
+                            <span>任教班级：${teacher.class}</span>
+                            <span class="teacher-subject subject-${teacher.subject}">${teacher.subject}</span>
+                        </div>
+                        <div class="teacher-info">
+                            <span>所属年级：${teacher.grade}</span>
+                            <span><i class="fas fa-calendar-alt"></i> ${new Date().toLocaleDateString()}</span>
+                        </div>
+                        <div class="teacher-actions">
+                            <button class="btn btn-change change-teacher" data-grade="${grade}" data-index="${index}">
+                                <i class="fas fa-exchange-alt"></i> 更换教师
+                            </button>
+                        </div>
+                    `;
+                    container.appendChild(teacherCard);
+                    
+                    // 添加更换按钮事件
+                    const changeBtn = teacherCard.querySelector('.change-teacher');
+                    changeBtn.addEventListener('click', (e) => {
+                        e.stopPropagation();
+                        changeTeacher(grade, index);
+                    });
+                    
+                    // 添加高亮动画
+                    setTimeout(() => {
+                        teacherCard.classList.add('highlight');
+                        setTimeout(() => {
+                            teacherCard.classList.remove('highlight');
+                        }, 800);
+                    }, 100);
+                });
+            }
+        }
+
+        // 更换教师
+        function changeTeacher(grade, teacherIndex) {
+            const originalTeacher = currentSelections[grade][teacherIndex];
+            
+            // 从本月已抽取集合中移除原教师，这样下次还能抽到他
+            selectedTeachersThisMonth.delete(originalTeacher.teacher);
+            
+            // 从该年级可用的教师中随机选择一位新教师
+            const availableTeachers = teacherData[grade].filter(t => !selectedTeachersThisMonth.has(t.teacher));
+            
+            if (availableTeachers.length === 0) {
+                alert(`该年级没有其他教师可更换！`);
+                // 恢复原教师到已抽取集合
+                selectedTeachersThisMonth.add(originalTeacher.teacher);
+                return;
+            }
+            
+            // 随机选择一位新教师
+            const randomIndex = Math.floor(Math.random() * availableTeachers.length);
+            const newTeacher = availableTeachers[randomIndex];
+            
+            // 更新当前选择
+            currentSelections[grade][teacherIndex] = newTeacher;
+            
+            // 将新教师添加到本月已抽取集合
+            selectedTeachersThisMonth.add(newTeacher.teacher);
+            
+            // 更新allSelectedTeachers记录
+            const currentMonth = document.getElementById('currentMonth').textContent;
+            
+            // 查找并更新原教师的记录
+            const originalRecordIndex = allSelectedTeachers.findIndex(t => 
+                t.grade === grade && 
+                t.class === originalTeacher.class && 
+                t.subject === originalTeacher.subject && 
+                t.teacher === originalTeacher.teacher && 
+                t.month === currentMonth
+            );
+            
+            if (originalRecordIndex !== -1) {
+                // 更新为新教师
+                allSelectedTeachers[originalRecordIndex] = {
+                    ...allSelectedTeachers[originalRecordIndex],
+                    teacher: newTeacher.teacher,
+                    class: newTeacher.class,
+                    subject: newTeacher.subject
+                };
+            } else {
+                // 如果没有找到原记录，则添加新记录
+                allSelectedTeachers.push({
+                    ...newTeacher,
+                    date: new Date().toLocaleDateString(),
+                    month: currentMonth
+                });
+            }
+            
+            // 保存到本地存储
+            saveSelectedTeachers();
+            
+            // 更新显示
+            displaySelectedTeachers(currentSelections);
+            updateSelectedTeachersDisplay();
+            updateSelectedCount();
+            
+            showNotification(`已更换教师：${originalTeacher.teacher} → ${newTeacher.teacher}`);
+        }
+
+        // 显示所有教师
+        function showAllTeachers() {
+            // 清空之前的显示
+            grade7Teachers.innerHTML = '';
+            grade8Teachers.innerHTML = '';
+            grade9Teachers.innerHTML = '';
+            
+            // 显示所有教师
+            for (const grade in teacherData) {
+                const container = grade === "七年级" ? grade7Teachers : 
+                                 grade === "八年级" ? grade8Teachers : grade9Teachers;
+                
+                // 统计该年级教师数量
+                const uniqueTeachers = new Set();
+                teacherData[grade].forEach(t => uniqueTeachers.add(t.teacher));
+                
+                const title = document.createElement('h3');
+                title.style.marginBottom = '15px';
+                title.style.color = '#555';
+                title.innerHTML = `<i class="fas fa-users"></i> ${grade}教师 (共${uniqueTeachers.size}位)`;
+                container.appendChild(title);
+                
+                // 按教师分组显示
+                const teachersByGroup = {};
+                teacherData[grade].forEach(t => {
+                    // 应用学科筛选
+                    if (currentSubjectFilter !== "all" && t.subject !== currentSubjectFilter) {
+                        return;
+                    }
+                    
+                    if (!teachersByGroup[t.teacher]) {
+                        teachersByGroup[t.teacher] = {
+                            teacher: t.teacher,
+                            subjects: new Set(),
+                            classes: new Set()
+                        };
+                    }
+                    teachersByGroup[t.teacher].subjects.add(t.subject);
+                    teachersByGroup[t.teacher].classes.add(t.class);
+                });
+                
+                // 如果没有匹配的教师
+                if (Object.keys(teachersByGroup).length === 0) {
+                    const noData = document.createElement('div');
+                    noData.className = 'empty-state';
+                    noData.style.padding = '20px';
+                    noData.innerHTML = `<i class="fas fa-search"></i><p>${currentSubjectFilter === "all" ? "暂无教师数据" : `没有${currentSubjectFilter}学科的教师`}</p>`;
+                    container.appendChild(noData);
+                    continue;
+                }
+                
+                // 创建教师卡片
+                Object.values(teachersByGroup).forEach(teacherInfo => {
+                    const isSelected = selectedTeachersThisMonth.has(teacherInfo.teacher);
+                    
+                    const teacherCard = document.createElement('div');
+                    teacherCard.className = `teacher-card ${isSelected ? 'selected-teacher' : ''}`;
+                    teacherCard.innerHTML = `
+                        <div class="teacher-name">${teacherInfo.teacher} 老师 ${isSelected ? '<span style="color:#4CAF50;font-size:0.9rem;">(本月已抽查)</span>' : ''}</div>
+                        <div class="teacher-info">
+                            <span>任教班级：${Array.from(teacherInfo.classes).join('、')}</span>
+                            <span class="teacher-subject subject-${Array.from(teacherInfo.subjects)[0]}">${Array.from(teacherInfo.subjects).join('、')}</span>
+                        </div>
+                    `;
+                    container.appendChild(teacherCard);
+                });
+            }
+            
+            showNotification(`已显示所有教师信息${currentSubjectFilter !== "all" ? `（${currentSubjectFilter}学科）` : ""}，本月已抽查的教师会特别标注`);
+        }
+
+        // 更新已抽取教师计数
+        function updateSelectedCount() {
+            selectedCountElement.textContent = selectedTeachersThisMonth.size;
+        }
+
+        // 更新已抽取教师显示
+        function updateSelectedTeachersDisplay() {
+            selectedTeachersContainer.innerHTML = '';
+            
+            if (allSelectedTeachers.length === 0) {
+                selectedTeachersContainer.innerHTML = '<div class="empty-state"><i class="fas fa-clipboard-list"></i><p>本月尚未抽取任何教师</p></div>';
+                return;
+            }
+            
+            // 只显示本月的抽取记录
+            const currentMonth = document.getElementById('currentMonth').textContent;
+            const thisMonthSelections = allSelectedTeachers.filter(t => t.month === currentMonth);
+            
+            if (thisMonthSelections.length === 0) {
+                selectedTeachersContainer.innerHTML = '<div class="empty-state"><i class="fas fa-clipboard-list"></i><p>本月尚未抽取任何教师</p></div>';
+                return;
+            }
+            
+            thisMonthSelections.forEach(teacher => {
+                const selectedItem = document.createElement('div');
+                selectedItem.className = 'selected-item';
+                selectedItem.innerHTML = `
+                    <div class="selected-icon">
+                        <i class="fas fa-chalkboard-teacher"></i>
+                    </div>
+                    <div class="selected-details">
+                        <h3>${teacher.teacher} 老师</h3>
+                        <p>${teacher.grade} · ${teacher.class} · <span class="teacher-subject subject-${teacher.subject}">${teacher.subject}</span></p>
+                        <p><i class="far fa-calendar"></i> 抽查时间：${teacher.date}</p>
+                    </div>
+                `;
+                selectedTeachersContainer.appendChild(selectedItem);
+            });
+        }
+
+        // 重置本月抽取记录
+        function resetMonth() {
+            if (confirm("确定要重置本月的抽取记录吗？重置后，所有教师将恢复为可抽取状态。")) {
+                selectedTeachersThisMonth.clear();
+                allSelectedTeachers = allSelectedTeachers.filter(t => t.month !== document.getElementById('currentMonth').textContent);
+                currentSelections = {
+                    "七年级": [],
+                    "八年级": [],
+                    "九年级": []
+                };
+                
+                updateSelectedCount();
+                updateSelectedTeachersDisplay();
+                
+                // 清空结果显示
+                grade7Teachers.innerHTML = '<div class="empty-state"><i class="fas fa-user-graduate"></i><p>点击"开始随机抽签"按钮抽取七年级教师</p></div>';
+                grade8Teachers.innerHTML = '<div class="empty-state"><i class="fas fa-user-graduate"></i><p>点击"开始随机抽签"按钮抽取八年级教师</p></div>';
+                grade9Teachers.innerHTML = '<div class="empty-state"><i class="fas fa-user-graduate"></i><p>点击"开始随机抽签"按钮抽取九年级教师</p></div>';
+                
+                // 保存重置
+                saveSelectedTeachers();
+                
+                showNotification("本月抽取记录已重置，所有教师恢复为可抽取状态");
+            }
+        }
+
+        // 导出Excel文件
+        function exportToExcel() {
+            // 获取本月已抽取的教师数据
+            const currentMonth = document.getElementById('currentMonth').textContent;
+            const thisMonthSelections = allSelectedTeachers.filter(t => t.month === currentMonth);
+            
+            if (thisMonthSelections.length === 0) {
+                alert("本月尚未抽取任何教师，无法导出Excel文件！");
+                return;
+            }
+            
+            // 处理跨年级教师：只保留被抽取到的年级和班级
+            // 创建一个Map来存储教师-年级-班级的映射
+            const teacherMap = new Map();
+            
+            thisMonthSelections.forEach(teacher => {
+                const key = teacher.teacher;
+                if (!teacherMap.has(key)) {
+                    teacherMap.set(key, {
+                        teacher: teacher.teacher,
+                        grades: new Set(),
+                        classes: new Set(),
+                        subjects: new Set()
+                    });
+                }
+                
+                const teacherInfo = teacherMap.get(key);
+                teacherInfo.grades.add(teacher.grade);
+                teacherInfo.classes.add(teacher.class);
+                teacherInfo.subjects.add(teacher.subject);
+            });
+            
+            // 准备Excel数据
+            const excelData = [];
+            
+            // 添加表头
+            excelData.push(["新时代中学作业检查抽查记录", "", "", "", ""]);
+            excelData.push(["检查月份", currentMonth, "", "", ""]);
+            excelData.push(["导出时间", new Date().toLocaleString(), "", "", ""]);
+            excelData.push([]); // 空行
+            excelData.push(["年级", "班级", "学科", "任课教师", "抽取日期"]);
+            
+            // 添加数据行
+            thisMonthSelections.forEach(teacher => {
+                excelData.push([
+                    teacher.grade,
+                    teacher.class,
+                    teacher.subject,
+                    teacher.teacher,
+                    teacher.date
+                ]);
+            });
+            
+            // 添加汇总信息
+            excelData.push([]); // 空行
+            excelData.push(["汇总信息", "", "", "", ""]);
+            excelData.push(["七年级抽查教师数", currentSelections["七年级"].length, "", "", ""]);
+            excelData.push(["八年级抽查教师数", currentSelections["八年级"].length, "", "", ""]);
+            excelData.push(["九年级抽查教师数", currentSelections["九年级"].length, "", "", ""]);
+            excelData.push(["总计抽查教师数", thisMonthSelections.length, "", "", ""]);
+            
+            // 处理跨年级教师说明
+            excelData.push([]); // 空行
+            excelData.push(["跨年级教师处理说明", "", "", "", ""]);
+            excelData.push(["教师姓名", "任教学科", "被抽查年级", "被抽查班级", "备注"]);
+            
+            // 找出跨年级教师
+            const crossGradeTeachers = Array.from(teacherMap.entries())
+                .filter(([key, info]) => info.grades.size > 1)
+                .map(([key, info]) => ({
+                    teacher: key,
+                    subjects: Array.from(info.subjects).join("、"),
+                    grades: Array.from(info.grades).join("、"),
+                    classes: Array.from(info.classes).join("、"),
+                    note: "该教师跨年级任教，本次只抽查到上述年级"
+                }));
+            
+            if (crossGradeTeachers.length > 0) {
+                crossGradeTeachers.forEach(teacher => {
+                    excelData.push([
+                        teacher.teacher,
+                        teacher.subjects,
+                        teacher.grades,
+                        teacher.classes,
+                        teacher.note
+                    ]);
+                });
+            } else {
+                excelData.push(["无", "无", "无", "无", "本月无跨年级教师被抽查"]);
+            }
+            
+            // 创建工作簿
+            const wb = XLSX.utils.book_new();
+            
+            // 创建工作表
+            const ws = XLSX.utils.aoa_to_sheet(excelData);
+            
+            // 设置列宽
+            const colWidths = [
+                {wch: 10}, // 年级
+                {wch: 10}, // 班级
+                {wch: 15}, // 学科
+                {wch: 12}, // 教师
+                {wch: 15}  // 日期
+            ];
+            ws['!cols'] = colWidths;
+            
+            // 添加工作表到工作簿
+            XLSX.utils.book_append_sheet(wb, ws, "抽查记录");
+            
+            // 生成文件名
+            const fileName = `新时代中学作业检查抽查记录_${currentMonth}.xlsx`;
+            
+            // 写入文件并下载
+            XLSX.writeFile(wb, fileName);
+            
+            showNotification(`Excel文件已生成并下载：${fileName}`);
+        }
+
+        // 显示通知
+        function showNotification(message) {
+            // 创建通知元素
+            const notification = document.createElement('div');
+            notification.style.cssText = `
+                position: fixed;
+                top: 20px;
+                right: 20px;
+                background: #4CAF50;
+                color: white;
+                padding: 15px 20px;
+                border-radius: 5px;
+                box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+                z-index: 1000;
+                animation: slideIn 0.3s ease;
+            `;
+            
+            // 添加动画
+            const style = document.createElement('style');
+            style.textContent = `
+                @keyframes slideIn {
+                    from { transform: translateX(100%); opacity: 0; }
+                    to { transform: translateX(0); opacity: 1; }
+                }
+                @keyframes slideOut {
+                    from { transform: translateX(0); opacity: 1; }
+                    to { transform: translateX(100%); opacity: 0; }
+                }
+            `;
+            document.head.appendChild(style);
+            
+            notification.innerHTML = `<i class="fas fa-check-circle"></i> ${message}`;
+            document.body.appendChild(notification);
+            
+            // 3秒后移除通知
+            setTimeout(() => {
+                notification.style.animation = 'slideOut 0.3s ease';
+                setTimeout(() => {
+                    if (notification.parentNode) {
+                        document.body.removeChild(notification);
+                    }
+                }, 300);
+            }, 3000);
+        }
+
+        // 初始化
+        function init() {
+            calculateStats();
+            loadSelectedTeachers();
+            
+            // 绑定事件
+            drawBtn.addEventListener('click', drawRandomTeachers);
+            showAllBtn.addEventListener('click', showAllTeachers);
+            exportBtn.addEventListener('click', exportToExcel);
+            resetBtn.addEventListener('click', resetMonth);
+            
+            // 初始显示所有教师
+            showAllTeachers();
+        }
+
+        // 页面加载完成后初始化
+        document.addEventListener('DOMContentLoaded', init);
+    </script>
+</body>
+</html>
